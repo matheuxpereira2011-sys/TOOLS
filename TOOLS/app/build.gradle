@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.tools.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.tools.app"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    // Assinatura de release: só é usada se as 4 propriedades forem fornecidas
+    // (gradle.properties local ou -P na linha de comando).
+    signingConfigs {
+        release {
+            if (project.hasProperty('TOOLS_KEYSTORE')) {
+                storeFile file(project.property('TOOLS_KEYSTORE'))
+                storePassword project.property('TOOLS_STORE_PASSWORD')
+                keyAlias project.property('TOOLS_KEY_ALIAS')
+                keyPassword project.property('TOOLS_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (project.hasProperty('TOOLS_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+    }
+}
+
+dependencies {
+    // Único uso: ProxyController (proxy no WebView). Compatível com minSdk 21.
+    implementation 'androidx.webkit:webkit:1.8.0'
+}
